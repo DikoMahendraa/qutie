@@ -29,6 +29,7 @@ Qutie runs quietly in the background and brings the same convenience to every ap
 - Works in any app: Slack, Notes, VS Code, PDF readers, email clients and more.
 - Global shortcut, fully customizable.
 - Automatic direction: select Indonesian and get English, select English and get Indonesian.
+- Choose the direction yourself or let Qutie detect it, and swap it from the popup with one click.
 - Online and offline modes: Qutie switches to an offline dictionary automatically when there is no connection, and you can force offline mode at any time.
 - Small popup next to your cursor with a copy button. Press `Esc` or click away to dismiss it.
 - Restores your clipboard after reading the selection, including images and rich text.
@@ -115,6 +116,7 @@ The `.deb` package installs `xdotool` for you. Wayland users: see [Platform note
 1. Select text in any app.
 2. Press the shortcut. The default is **Alt + Shift + T** (**⌥⇧T** on macOS).
 3. Read the translation in the popup, press **Copy** to copy it, and press `Esc` to close.
+4. If the direction is wrong, press **⇄** in the popup to translate the other way.
 
 Click the tray icon to open settings, or use the tray menu to translate the current selection.
 
@@ -124,7 +126,7 @@ Click the tray icon to open settings, or use the tray menu to translate the curr
 | --- | --- |
 | Shortcut | Select the shortcut button, then press the keys you want. A shortcut needs at least one modifier key (Ctrl, Alt, Shift, or ⌘). Changes apply immediately. |
 | Offline mode (dictionary only) | Forces the built-in dictionary even when you are online. When there is no network, Qutie switches to offline mode by itself and this option is locked until the connection returns. |
-| Languages | Indonesian and English, detected automatically. |
+| Direction | Automatic (detects the language), English to Indonesian, or Indonesian to English. Works in both online and offline mode. |
 | Start Qutie when I log in | Available on macOS and Windows. On Linux, add Qutie to your desktop's startup applications. |
 
 Settings are stored in a small `settings.json` file:
@@ -340,6 +342,7 @@ Qutie berjalan diam-diam di latar belakang dan membawa kemudahan yang sama ke se
 - Bekerja di aplikasi apa pun: Slack, Notes, VS Code, pembaca PDF, aplikasi email, dan lainnya.
 - Shortcut global yang bisa kamu atur sendiri.
 - Arah terjemahan otomatis: pilih teks Indonesia, hasilnya Inggris. Pilih teks Inggris, hasilnya Indonesia.
+- Pilih arah terjemahan sendiri atau biarkan Qutie mendeteksinya, dan balik arahnya dari popup dengan satu klik.
 - Mode online dan offline: Qutie pindah ke kamus offline secara otomatis saat tidak ada koneksi, dan kamu bisa memaksa mode offline kapan saja.
 - Popup kecil di dekat kursor dengan tombol salin. Tekan `Esc` atau klik di luar untuk menutup.
 - Clipboard dikembalikan setelah teks terpilih dibaca, termasuk gambar dan teks berformat.
@@ -426,6 +429,7 @@ Paket `.deb` memasang `xdotool` untukmu. Pengguna Wayland: lihat [Catatan platfo
 1. Pilih teks di aplikasi apa pun.
 2. Tekan shortcut. Bawaannya **Alt + Shift + T** (**⌥⇧T** di macOS).
 3. Baca terjemahan di popup, tekan **Copy** untuk menyalin, dan tekan `Esc` untuk menutup.
+4. Jika arahnya keliru, tekan **⇄** di popup untuk menerjemahkan ke arah sebaliknya.
 
 Klik ikon tray untuk membuka pengaturan, atau gunakan menu tray untuk menerjemahkan teks yang sedang dipilih.
 
@@ -435,7 +439,7 @@ Klik ikon tray untuk membuka pengaturan, atau gunakan menu tray untuk menerjemah
 | --- | --- |
 | Shortcut | Klik tombol shortcut, lalu tekan kombinasi tombol yang kamu mau. Shortcut butuh minimal satu tombol modifier (Ctrl, Alt, Shift, atau ⌘). Perubahan langsung berlaku. |
 | Offline mode (dictionary only) | Memaksa kamus bawaan walaupun kamu sedang online. Saat tidak ada jaringan, Qutie pindah ke mode offline sendiri dan opsi ini terkunci sampai koneksi kembali. |
-| Languages | Indonesia dan Inggris, terdeteksi otomatis. |
+| Direction | Otomatis (mendeteksi bahasa), Inggris ke Indonesia, atau Indonesia ke Inggris. Berlaku di mode online maupun offline. |
 | Start Qutie when I log in | Tersedia di macOS dan Windows. Di Linux, tambahkan Qutie ke startup applications desktopmu. |
 
 Pengaturan disimpan di berkas kecil `settings.json`:

@@ -29,6 +29,18 @@ describe('translateOffline', () => {
     expect(result.note).toMatch(/word by word/)
   })
 
+  it('honors a forced direction', () => {
+    const forward = translateOffline('house', 'en-id')
+    expect(forward.from).toBe('en')
+    expect(forward.translated).toContain('rumah')
+
+    const backward = translateOffline('rumah', 'id-en')
+    expect(backward.from).toBe('id')
+    expect(backward.translated).toContain('house')
+
+    expect(() => translateOffline('rumah', 'en-id')).toThrow(OFFLINE_NOT_FOUND)
+  })
+
   it('rejects text it cannot find', () => {
     expect(() => translateOffline('zzzqqq')).toThrow(OFFLINE_NOT_FOUND)
     expect(() => translateOffline('12345 !!!')).toThrow(OFFLINE_NOT_FOUND)

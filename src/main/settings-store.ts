@@ -17,7 +17,8 @@ function sanitize(raw: unknown): Settings {
         : DEFAULT_SETTINGS.shortcut,
     launchAtLogin:
       typeof value.launchAtLogin === 'boolean' ? value.launchAtLogin : DEFAULT_SETTINGS.launchAtLogin,
-    mode: value.mode === 'offline' ? 'offline' : 'auto'
+    mode: value.mode === 'offline' ? 'offline' : 'auto',
+    direction: value.direction === 'en-id' || value.direction === 'id-en' ? value.direction : 'auto'
   }
 }
 

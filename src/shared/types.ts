@@ -1,12 +1,14 @@
 export type LanguageCode = 'id' | 'en'
 
 export type TranslationMode = 'auto' | 'offline'
+export type TranslationDirection = 'auto' | 'en-id' | 'id-en'
 export type TranslationSource = 'online' | 'offline'
 
 export interface Settings {
   shortcut: string
   launchAtLogin: boolean
   mode: TranslationMode
+  direction: TranslationDirection
 }
 
 export type PopupState =
@@ -33,6 +35,7 @@ export interface QutieApi {
   onPopupState: (listener: (state: PopupState) => void) => () => void
   copyText: (text: string) => void
   closePopup: () => void
+  swapDirection: () => void
   resizePopup: (height: number) => void
   getSettings: () => Promise<Settings>
   saveSettings: (settings: Settings) => Promise<SaveSettingsResult>

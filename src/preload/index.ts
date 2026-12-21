@@ -10,6 +10,7 @@ const api: QutieApi = {
   },
   copyText: (text) => ipcRenderer.send(IPC.popupCopy, text),
   closePopup: () => ipcRenderer.send(IPC.popupClose),
+  swapDirection: () => ipcRenderer.send(IPC.popupSwap),
   resizePopup: (height) => ipcRenderer.send(IPC.popupResize, height),
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
   saveSettings: (settings: Settings) => ipcRenderer.invoke(IPC.settingsSave, settings),

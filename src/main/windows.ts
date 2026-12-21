@@ -124,7 +124,7 @@ export function openSettingsWindow(): void {
 
   settingsWindow = new BrowserWindow({
     width: 460,
-    height: 500,
+    height: 600,
     useContentSize: true,
     title: 'Qutie',
     resizable: false,

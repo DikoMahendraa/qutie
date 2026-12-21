@@ -62,6 +62,17 @@ export function Popup() {
         )}
         <div className="popup-actions">
           {state?.status === 'done' && (
+            <button
+              type="button"
+              className="action"
+              aria-label="Swap direction"
+              title="Translate the other way"
+              onClick={() => window.qutie.swapDirection()}
+            >
+              ⇄
+            </button>
+          )}
+          {state?.status === 'done' && (
             <button type="button" className="action" onClick={copyTranslation}>
               {copied ? 'Copied' : 'Copy'}
             </button>

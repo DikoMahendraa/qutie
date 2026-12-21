@@ -1,6 +1,6 @@
 import { app, clipboard, ipcMain, screen } from 'electron'
 import { IPC } from '@shared/constants'
-import type { PopupState, SaveSettingsResult, Settings } from '@shared/types'
+import type { PopupState, SaveSettingsResult, Settings, TranslationDirection } from '@shared/types'
 import { hasStoredSettings, loadSettings, persistSettings } from './settings-store'
 import { translateOffline } from './dictionary'
 import { isOnline, watchNetwork } from './network'
@@ -38,9 +38,9 @@ const FALLBACK_NOTE = 'The online service is unavailable, so this is an offline 
 
 type DoneState = Extract<PopupState, { status: 'done' }>
 
-async function runTranslation(original: string): Promise<DoneState> {
+async function runTranslation(original: string, direction: TranslationDirection): Promise<DoneState> {
   const offline = (note?: string): DoneState => {
-    const result = translateOffline(original)
+    const result = translateOffline(original, direction)
     return {
       status: 'done',
       original,
@@ -55,7 +55,7 @@ async function runTranslation(original: string): Promise<DoneState> {
   if (settings.mode === 'offline' || !isOnline()) return offline()
 
   try {
-    const result = await translate(original)
+    const result = await translate(original, undefined, direction)
     return { status: 'done', original, translated: result.translated, from: result.from, to: result.to, source: 'online' }
   } catch (error) {
     try {
@@ -63,6 +63,32 @@ async function runTranslation(original: string): Promise<DoneState> {
     } catch {
       throw error
     }
+  }
+}
+
+let lastDone: { original: string; from: string } | null = null
+
+async function resolveState(original: string, direction: TranslationDirection): Promise<PopupState> {
+  try {
+    const state = await runTranslation(original, direction)
+    lastDone = { original, from: state.from }
+    return state
+  } catch (error) {
+    lastDone = null
+    return { status: 'error', message: messageFor(error) }
+  }
+}
+
+async function swapDirection(): Promise<void> {
+  if (translating || !lastDone) return
+  translating = true
+
+  try {
+    const { original, from } = lastDone
+    updatePopup({ status: 'loading', original })
+    updatePopup(await resolveState(original, from === 'en' ? 'id-en' : 'en-id'))
+  } finally {
+    translating = false
   }
 }
 
@@ -93,13 +119,7 @@ async function translateSelection(): Promise<void> {
 
     await showPopup({ status: 'loading', original }, anchor)
 
-    let finalState: PopupState
-    try {
-      finalState = await runTranslation(original)
-    } catch (error) {
-      finalState = { status: 'error', message: messageFor(error) }
-    }
-    updatePopup(finalState)
+    updatePopup(await resolveState(original, settings.direction))
   } finally {
     translating = false
   }
@@ -117,6 +137,8 @@ function registerIpc(): void {
 
   ipcMain.on(IPC.popupClose, () => hidePopup())
 
+  ipcMain.on(IPC.popupSwap, () => void swapDirection())
+
   ipcMain.on(IPC.popupResize, (_event, height: unknown) => {
     if (typeof height === 'number' && Number.isFinite(height)) resizePopup(height)
   })
@@ -129,7 +151,8 @@ function registerIpc(): void {
     const candidate: Settings = {
       shortcut: typeof next?.shortcut === 'string' ? next.shortcut.trim() : '',
       launchAtLogin: Boolean(next?.launchAtLogin),
-      mode: next?.mode === 'offline' ? 'offline' : 'auto'
+      mode: next?.mode === 'offline' ? 'offline' : 'auto',
+      direction: next?.direction === 'en-id' || next?.direction === 'id-en' ? next.direction : 'auto'
     }
 
     if (!candidate.shortcut) {

@@ -71,9 +71,21 @@ export function Settings() {
       </section>
 
       <section className="field">
-        <h2>Languages</h2>
-        <p className="field-value">Indonesian and English</p>
-        <p className="field-note">Qutie detects which one you selected and translates to the other.</p>
+        <h2>Direction</h2>
+        <select
+          className="select"
+          value={settings.direction}
+          disabled={saving}
+          onChange={(event) => void save({ ...settings, direction: event.target.value as SettingsModel['direction'] })}
+        >
+          <option value="auto">Automatic (detect the language)</option>
+          <option value="en-id">English to Indonesian</option>
+          <option value="id-en">Indonesian to English</option>
+        </select>
+        <p className="field-note">
+          Automatic detects which language you selected and translates to the other. You can also swap the direction
+          from the popup.
+        </p>
       </section>
 
       <section className="field">

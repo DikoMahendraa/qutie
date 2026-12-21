@@ -1,4 +1,4 @@
-import type { LanguageCode } from '@shared/types'
+import type { LanguageCode, TranslationDirection } from '@shared/types'
 import data from './dictionary-data.json'
 import { TranslationError, type Translation } from './translator'
 
@@ -92,10 +92,13 @@ function formatEntry(entry: Entry, limit: number): string {
   return groups.join('  ·  ')
 }
 
-export function translateOffline(rawText: string): Translation & { note?: string } {
+export function translateOffline(
+  rawText: string,
+  forced: TranslationDirection = 'auto'
+): Translation & { note?: string } {
   const tokens = tokenize(rawText)
   const phrase = tokens.join(' ')
-  const direction = detectDirection(tokens, phrase)
+  const direction = forced === 'auto' ? detectDirection(tokens, phrase) : forced === 'en-id' ? 'en' : 'id'
   if (!direction) throw new TranslationError(OFFLINE_NOT_FOUND)
 
   const to: LanguageCode = direction === 'en' ? 'id' : 'en'
@@ -111,6 +114,8 @@ export function translateOffline(rawText: string): Translation & { note?: string
       return { translated: text, from: direction, to }
     }
   }
+
+  if (!tokens.some((token) => lookup(token, direction))) throw new TranslationError(OFFLINE_NOT_FOUND)
 
   const lines = tokens.map((token) => {
     const entry = lookup(token, direction)

@@ -1,7 +1,8 @@
 export const DEFAULT_SETTINGS = {
   shortcut: 'Alt+Shift+T',
   launchAtLogin: false,
-  mode: 'auto'
+  mode: 'auto',
+  direction: 'auto'
 } as const
 
 export const MAX_TEXT_LENGTH = 5000
@@ -11,6 +12,7 @@ export const IPC = {
   popupCopy: 'popup:copy',
   popupClose: 'popup:close',
   popupResize: 'popup:resize',
+  popupSwap: 'popup:swap',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   networkGet: 'network:get',
