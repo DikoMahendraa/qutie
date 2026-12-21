@@ -1,5 +1,5 @@
 import { MAX_TEXT_LENGTH } from '@shared/constants'
-import type { LanguageCode } from '@shared/types'
+import type { LanguageCode, TranslationDirection } from '@shared/types'
 
 const ENDPOINT = 'https://translate.googleapis.com/translate_a/single'
 const REQUEST_TIMEOUT_MS = 8000
@@ -70,8 +70,18 @@ export function parseProviderResponse(payload: unknown): ProviderResult {
   return { translated, detected }
 }
 
-export async function translate(rawText: string, fetcher: Fetcher = fetch): Promise<Translation> {
+export async function translate(
+  rawText: string,
+  fetcher: Fetcher = fetch,
+  direction: TranslationDirection = 'auto'
+): Promise<Translation> {
   const text = rawText.trim().slice(0, MAX_TEXT_LENGTH)
+
+  if (direction !== 'auto') {
+    const [from, to]: [LanguageCode, LanguageCode] = direction === 'en-id' ? ['en', 'id'] : ['id', 'en']
+    const forced = await requestTranslation(text, from, to, fetcher)
+    return { translated: forced.translated, from, to }
+  }
 
   const toEnglish = await requestTranslation(text, 'auto', 'en', fetcher)
   if (toEnglish.detected !== 'en') {

@@ -2,6 +2,7 @@ import { BrowserWindow, nativeTheme, screen, type Point, type Rectangle } from '
 import { join } from 'node:path'
 import { IPC } from '@shared/constants'
 import type { PopupState } from '@shared/types'
+import { stopSpeaking } from './speech'
 import appIcon from '../../resources/icon.png?asset'
 
 const POPUP_WIDTH = 380
@@ -63,6 +64,8 @@ export function createPopupWindow(): void {
     if (Date.now() - popupShownAt > BLUR_GRACE_MS) popupWindow?.hide()
   })
 
+  popupWindow.on('hide', stopSpeaking)
+
   popupReady = loadRoute(popupWindow, 'popup')
 }
 
@@ -108,6 +111,12 @@ export function resizePopup(requestedHeight: number): void {
   popupWindow.setBounds(next)
 }
 
+export function broadcastNetworkStatus(online: boolean): void {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.webContents.send(IPC.networkChanged, online)
+  }
+}
+
 export function openSettingsWindow(): void {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     if (settingsWindow.isMinimized()) settingsWindow.restore()
@@ -118,7 +127,7 @@ export function openSettingsWindow(): void {
 
   settingsWindow = new BrowserWindow({
     width: 460,
-    height: 500,
+    height: 600,
     useContentSize: true,
     title: 'Qutie',
     resizable: false,

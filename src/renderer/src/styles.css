@@ -315,3 +315,79 @@ button:focus-visible,
     transition: none;
   }
 }
+
+.note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot.on {
+  background: #2f9e44;
+}
+
+.dot.off {
+  background: #e8590c;
+}
+
+.select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select:hover:not(:disabled),
+.select:focus-visible {
+  border-color: var(--berry);
+  outline: none;
+}
+
+.select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pronunciation {
+  margin: -4px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.original-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.original-row .original {
+  flex: 1;
+  min-width: 0;
+}
+
+.action.active {
+  color: var(--berry);
+}
+
+.note.error {
+  color: var(--danger);
+}
