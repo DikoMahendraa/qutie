@@ -24,6 +24,7 @@ const POS = { noun: 'n', verb: 'v', adj: 'adj', adv: 'adv', pn: 'n' }
 
 const enToId = {}
 const idToEn = {}
+const ipa = {}
 
 function add(map, key, pos, value) {
   if (!key || !value || key === value) return
@@ -38,6 +39,10 @@ for (const [, body] of xml.matchAll(/<entry[^>]*>([\s\S]*?)<\/entry>/g)) {
   if (!orth) continue
   const headword = decode(orth).toLowerCase()
   if (!/^[\p{L}][\p{L}\s'-]*$/u.test(headword)) continue
+  if (!headword.includes(' ') && !ipa[headword]) {
+    const pronunciation = [...body.matchAll(/<pron>([^<]+)<\/pron>/g)].map((m) => decode(m[1])).find((p) => /^\/.+\/$/.test(p))
+    if (pronunciation) ipa[headword] = pronunciation
+  }
   const rawPos = body.match(/<pos>([^<]+)<\/pos>/)?.[1] ?? ''
   const pos = POS[rawPos] ?? ''
   if (['prefix', 'suffix', 'infix', 'affix'].includes(rawPos)) continue
@@ -50,5 +55,5 @@ for (const [, body] of xml.matchAll(/<entry[^>]*>([\s\S]*?)<\/entry>/g)) {
 }
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'dictionary-data.json')
-writeFileSync(out, JSON.stringify({ enToId, idToEn }))
-console.log(`en->id: ${Object.keys(enToId).length} words, id->en: ${Object.keys(idToEn).length} words -> ${out}`)
+writeFileSync(out, JSON.stringify({ enToId, idToEn, ipa }))
+console.log(`en->id: ${Object.keys(enToId).length} words, id->en: ${Object.keys(idToEn).length} words, ${Object.keys(ipa).length} pronunciations -> ${out}`)

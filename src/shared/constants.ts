@@ -13,6 +13,7 @@ export const IPC = {
   popupClose: 'popup:close',
   popupResize: 'popup:resize',
   popupSwap: 'popup:swap',
+  popupSpeak: 'popup:speak',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   networkGet: 'network:get',

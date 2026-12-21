@@ -366,3 +366,28 @@ button:focus-visible,
   opacity: 0.6;
   cursor: default;
 }
+
+.pronunciation {
+  margin: -4px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.original-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.original-row .original {
+  flex: 1;
+  min-width: 0;
+}
+
+.action.active {
+  color: var(--berry);
+}
+
+.note.error {
+  color: var(--danger);
+}

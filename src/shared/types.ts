@@ -21,9 +21,17 @@ export type PopupState =
       to: LanguageCode
       source: TranslationSource
       note?: string
+      pronunciation?: string
     }
   | { status: 'empty' }
   | { status: 'error'; message: string }
+
+export type SpeakTarget = 'original' | 'translated'
+
+export interface SpeakResult {
+  ok: boolean
+  error?: string
+}
 
 export interface SaveSettingsResult {
   ok: boolean
@@ -36,6 +44,7 @@ export interface QutieApi {
   copyText: (text: string) => void
   closePopup: () => void
   swapDirection: () => void
+  speak: (target: SpeakTarget) => Promise<SpeakResult>
   resizePopup: (height: number) => void
   getSettings: () => Promise<Settings>
   saveSettings: (settings: Settings) => Promise<SaveSettingsResult>

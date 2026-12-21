@@ -10,6 +10,8 @@ const dictionaries: Record<Direction, Record<string, Entry>> = {
   id: data.idToEn as unknown as Record<string, Entry>
 }
 
+const pronunciations = data.ipa as Record<string, string>
+
 const MAX_WORDS = 40
 const MAX_GLOSSES_PER_WORD = 3
 const WORD_PATTERN = /[\p{L}]+(?:['’-][\p{L}]+)*/gu
@@ -84,6 +86,10 @@ function detectDirection(tokens: string[], phrase: string): Direction | null {
   return en >= id ? 'en' : 'id'
 }
 
+function firstGloss(entry: Entry | null): string | undefined {
+  return entry?.flatMap(([, translations]) => translations).find((translation) => !translation.startsWith('-'))
+}
+
 function formatEntry(entry: Entry, limit: number): string {
   const groups = entry.map(([pos, translations]) => {
     const text = translations.slice(0, limit).join('; ')
@@ -95,7 +101,7 @@ function formatEntry(entry: Entry, limit: number): string {
 export function translateOffline(
   rawText: string,
   forced: TranslationDirection = 'auto'
-): Translation & { note?: string } {
+): Translation & { note?: string; spoken: string } {
   const tokens = tokenize(rawText)
   const phrase = tokens.join(' ')
   const direction = forced === 'auto' ? detectDirection(tokens, phrase) : forced === 'en-id' ? 'en' : 'id'
@@ -111,7 +117,7 @@ export function translateOffline(
         tokens.length === 1
           ? entry.map(([pos, translations]) => (pos ? `(${pos}) ${translations.join('; ')}` : translations.join('; '))).join('\n')
           : formatEntry(entry, MAX_GLOSSES_PER_WORD)
-      return { translated: text, from: direction, to }
+      return { translated: text, from: direction, to, spoken: firstGloss(entry) ?? '' }
     }
   }
 
@@ -121,5 +127,15 @@ export function translateOffline(
     const entry = lookup(token, direction)
     return `${token} — ${entry ? formatEntry(entry, MAX_GLOSSES_PER_WORD) : '?'}`
   })
-  return { translated: lines.join('\n'), from: direction, to, note: OFFLINE_PHRASE_NOTE }
+  const spoken = tokens
+    .map((token) => firstGloss(lookup(token, direction)))
+    .filter(Boolean)
+    .join(' ')
+  return { translated: lines.join('\n'), from: direction, to, note: OFFLINE_PHRASE_NOTE, spoken }
+}
+
+export function pronunciationOf(text: string): string | undefined {
+  const tokens = tokenize(text)
+  if (tokens.length !== 1) return undefined
+  return Object.hasOwn(pronunciations, tokens[0]) ? pronunciations[tokens[0]] : undefined
 }

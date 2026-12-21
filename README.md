@@ -29,6 +29,7 @@ Qutie runs quietly in the background and brings the same convenience to every ap
 - Works in any app: Slack, Notes, VS Code, PDF readers, email clients and more.
 - Global shortcut, fully customizable.
 - Automatic direction: select Indonesian and get English, select English and get Indonesian.
+- Listen to the pronunciation with a speaker button, using the voices already installed on your system. No API and it works offline. English words also show their IPA pronunciation.
 - Choose the direction yourself or let Qutie detect it, and swap it from the popup with one click.
 - Online and offline modes: Qutie switches to an offline dictionary automatically when there is no connection, and you can force offline mode at any time.
 - Small popup next to your cursor with a copy button. Press `Esc` or click away to dismiss it.
@@ -117,6 +118,7 @@ The `.deb` package installs `xdotool` for you. Wayland users: see [Platform note
 2. Press the shortcut. The default is **Alt + Shift + T** (**⌥⇧T** on macOS).
 3. Read the translation in the popup, press **Copy** to copy it, and press `Esc` to close.
 4. If the direction is wrong, press **⇄** in the popup to translate the other way.
+5. Press the speaker icon to hear the translation, or the one next to the original text to hear that instead.
 
 Click the tray icon to open settings, or use the tray menu to translate the current selection.
 
@@ -136,6 +138,20 @@ Settings are stored in a small `settings.json` file:
 | macOS | `~/Library/Application Support/Qutie/settings.json` |
 | Windows | `%APPDATA%\Qutie\settings.json` |
 | Linux | `~/.config/Qutie/settings.json` |
+
+## Pronunciation
+
+The speaker buttons use the text-to-speech voices of your operating system, so they cost nothing, need no key and work offline:
+
+| System | Voice engine | What you may need |
+| --- | --- | --- |
+| macOS | `say` | The Indonesian voice (Damayanti) and an English voice (Samantha). Add them in System Settings > Accessibility > Spoken Content > System Voice > Manage Voices. |
+| Windows | Windows speech (SAPI) | The Indonesian and English language packs with speech. |
+| Linux | `espeak-ng` | `sudo apt install espeak-ng`. |
+
+If a voice is missing, Qutie tells you in the popup. The quality and accent depend on the voice you install. Voices are available for English and Indonesian only, and up to 600 characters are read.
+
+English words found in the dictionary also show their IPA pronunciation, taken from the same FreeDict data. Some entries use a different accent from the one you expect.
 
 ## Translation service
 
@@ -191,6 +207,7 @@ qutie/
 │   │   ├── translator.ts   Translation provider and language direction
 │   │   ├── dictionary.ts   Offline word lookup (FreeDict data)
 │   │   ├── network.ts      Online and offline detection
+│   │   ├── speech.ts       Reads text aloud with the system voice
 │   │   ├── shortcuts.ts    Global shortcut registration
 │   │   ├── settings-store.ts  Reads and writes settings.json
 │   │   ├── windows.ts      Popup and settings windows
@@ -342,6 +359,7 @@ Qutie berjalan diam-diam di latar belakang dan membawa kemudahan yang sama ke se
 - Bekerja di aplikasi apa pun: Slack, Notes, VS Code, pembaca PDF, aplikasi email, dan lainnya.
 - Shortcut global yang bisa kamu atur sendiri.
 - Arah terjemahan otomatis: pilih teks Indonesia, hasilnya Inggris. Pilih teks Inggris, hasilnya Indonesia.
+- Dengarkan pelafalan lewat tombol speaker, memakai suara yang sudah terpasang di sistemmu. Tanpa API dan bisa offline. Kata Inggris juga menampilkan pelafalan IPA.
 - Pilih arah terjemahan sendiri atau biarkan Qutie mendeteksinya, dan balik arahnya dari popup dengan satu klik.
 - Mode online dan offline: Qutie pindah ke kamus offline secara otomatis saat tidak ada koneksi, dan kamu bisa memaksa mode offline kapan saja.
 - Popup kecil di dekat kursor dengan tombol salin. Tekan `Esc` atau klik di luar untuk menutup.
@@ -430,6 +448,7 @@ Paket `.deb` memasang `xdotool` untukmu. Pengguna Wayland: lihat [Catatan platfo
 2. Tekan shortcut. Bawaannya **Alt + Shift + T** (**⌥⇧T** di macOS).
 3. Baca terjemahan di popup, tekan **Copy** untuk menyalin, dan tekan `Esc` untuk menutup.
 4. Jika arahnya keliru, tekan **⇄** di popup untuk menerjemahkan ke arah sebaliknya.
+5. Tekan ikon speaker untuk mendengar terjemahannya, atau ikon di samping teks asli untuk mendengar teks aslinya.
 
 Klik ikon tray untuk membuka pengaturan, atau gunakan menu tray untuk menerjemahkan teks yang sedang dipilih.
 
@@ -449,6 +468,20 @@ Pengaturan disimpan di berkas kecil `settings.json`:
 | macOS | `~/Library/Application Support/Qutie/settings.json` |
 | Windows | `%APPDATA%\Qutie\settings.json` |
 | Linux | `~/.config/Qutie/settings.json` |
+
+## Pelafalan
+
+Tombol speaker memakai suara text-to-speech bawaan sistem operasimu, jadi gratis, tanpa key, dan bisa dipakai offline:
+
+| Sistem | Mesin suara | Yang mungkin perlu dipasang |
+| --- | --- | --- |
+| macOS | `say` | Suara Indonesia (Damayanti) dan suara Inggris (Samantha). Tambahkan di System Settings > Accessibility > Spoken Content > System Voice > Manage Voices. |
+| Windows | Windows speech (SAPI) | Language pack Indonesia dan Inggris yang menyertakan suara. |
+| Linux | `espeak-ng` | `sudo apt install espeak-ng`. |
+
+Jika suara belum terpasang, Qutie memberi tahu di popup. Kualitas dan aksennya mengikuti suara yang kamu pasang. Suara tersedia untuk bahasa Inggris dan Indonesia saja, dan teks dibaca sampai 600 karakter.
+
+Kata Inggris yang ada di kamus juga menampilkan pelafalan IPA dari data FreeDict yang sama. Sebagian entri memakai aksen yang berbeda dari yang kamu harapkan.
 
 ## Layanan terjemahan
 

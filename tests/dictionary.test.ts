@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OFFLINE_NOT_FOUND, translateOffline } from '../src/main/dictionary'
+import { OFFLINE_NOT_FOUND, pronunciationOf, translateOffline } from '../src/main/dictionary'
 
 describe('translateOffline', () => {
   it('translates an English word to Indonesian', () => {
@@ -41,8 +41,24 @@ describe('translateOffline', () => {
     expect(() => translateOffline('rumah', 'en-id')).toThrow(OFFLINE_NOT_FOUND)
   })
 
+  it('returns clean text to speak', () => {
+    expect(translateOffline('beautiful').spoken).toBe('cantik')
+    expect(translateOffline('the beautiful house').spoken).toBe('cantik rumah')
+  })
+
   it('rejects text it cannot find', () => {
     expect(() => translateOffline('zzzqqq')).toThrow(OFFLINE_NOT_FOUND)
     expect(() => translateOffline('12345 !!!')).toThrow(OFFLINE_NOT_FOUND)
+  })
+})
+
+describe('pronunciationOf', () => {
+  it('returns the IPA of a single English word', () => {
+    expect(pronunciationOf('Book')).toBe('/buːk/')
+  })
+
+  it('returns nothing for phrases and unknown words', () => {
+    expect(pronunciationOf('good book')).toBeUndefined()
+    expect(pronunciationOf('zzzqqq')).toBeUndefined()
   })
 })

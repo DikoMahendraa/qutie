@@ -2,6 +2,7 @@ import { BrowserWindow, nativeTheme, screen, type Point, type Rectangle } from '
 import { join } from 'node:path'
 import { IPC } from '@shared/constants'
 import type { PopupState } from '@shared/types'
+import { stopSpeaking } from './speech'
 import appIcon from '../../resources/icon.png?asset'
 
 const POPUP_WIDTH = 380
@@ -62,6 +63,8 @@ export function createPopupWindow(): void {
   popupWindow.on('blur', () => {
     if (Date.now() - popupShownAt > BLUR_GRACE_MS) popupWindow?.hide()
   })
+
+  popupWindow.on('hide', stopSpeaking)
 
   popupReady = loadRoute(popupWindow, 'popup')
 }

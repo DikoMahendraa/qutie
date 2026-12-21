@@ -1,11 +1,12 @@
 import { app, clipboard, ipcMain, screen } from 'electron'
 import { IPC } from '@shared/constants'
-import type { PopupState, SaveSettingsResult, Settings, TranslationDirection } from '@shared/types'
+import type { PopupState, SaveSettingsResult, Settings, SpeakResult, SpeakTarget, TranslationDirection } from '@shared/types'
 import { hasStoredSettings, loadSettings, persistSettings } from './settings-store'
-import { translateOffline } from './dictionary'
+import { pronunciationOf, translateOffline } from './dictionary'
 import { isOnline, watchNetwork } from './network'
 import { SelectionError, captureSelectedText } from './selection'
 import { applyShortcut, releaseShortcuts } from './shortcuts'
+import { SpeechError, speak, stopSpeaking } from './speech'
 import { TranslationError, translate } from './translator'
 import { createTray } from './tray'
 import {
@@ -38,10 +39,20 @@ const FALLBACK_NOTE = 'The online service is unavailable, so this is an offline 
 
 type DoneState = Extract<PopupState, { status: 'done' }>
 
-async function runTranslation(original: string, direction: TranslationDirection): Promise<DoneState> {
-  const offline = (note?: string): DoneState => {
+interface Outcome {
+  state: DoneState
+  spoken: string
+}
+
+function withPronunciation(state: DoneState, spoken: string): DoneState {
+  const english = state.from === 'en' ? state.original : state.to === 'en' ? spoken : ''
+  return { ...state, pronunciation: pronunciationOf(english) }
+}
+
+async function runTranslation(original: string, direction: TranslationDirection): Promise<Outcome> {
+  const offline = (note?: string): Outcome => {
     const result = translateOffline(original, direction)
-    return {
+    const state: DoneState = {
       status: 'done',
       original,
       translated: result.translated,
@@ -50,13 +61,22 @@ async function runTranslation(original: string, direction: TranslationDirection)
       source: 'offline',
       note: [note, result.note].filter(Boolean).join(' ') || undefined
     }
+    return { state: withPronunciation(state, result.spoken), spoken: result.spoken }
   }
 
   if (settings.mode === 'offline' || !isOnline()) return offline()
 
   try {
     const result = await translate(original, undefined, direction)
-    return { status: 'done', original, translated: result.translated, from: result.from, to: result.to, source: 'online' }
+    const state: DoneState = {
+      status: 'done',
+      original,
+      translated: result.translated,
+      from: result.from,
+      to: result.to,
+      source: 'online'
+    }
+    return { state: withPronunciation(state, result.translated), spoken: result.translated }
   } catch (error) {
     try {
       return offline(FALLBACK_NOTE)
@@ -66,12 +86,12 @@ async function runTranslation(original: string, direction: TranslationDirection)
   }
 }
 
-let lastDone: { original: string; from: string } | null = null
+let lastDone: { original: string; from: string; to: string; spoken: string } | null = null
 
 async function resolveState(original: string, direction: TranslationDirection): Promise<PopupState> {
   try {
-    const state = await runTranslation(original, direction)
-    lastDone = { original, from: state.from }
+    const { state, spoken } = await runTranslation(original, direction)
+    lastDone = { original, from: state.from, to: state.to, spoken }
     return state
   } catch (error) {
     lastDone = null
@@ -79,9 +99,28 @@ async function resolveState(original: string, direction: TranslationDirection): 
   }
 }
 
+async function speakResult(target: unknown): Promise<SpeakResult> {
+  if (!lastDone || (target !== 'original' && target !== 'translated')) {
+    return { ok: false, error: 'There is nothing to read aloud yet.' }
+  }
+  const side: SpeakTarget = target
+  const text = side === 'original' ? lastDone.original : lastDone.spoken
+  const language = side === 'original' ? lastDone.from : lastDone.to
+  if (language !== 'en' && language !== 'id') {
+    return { ok: false, error: 'Voices are available for English and Indonesian only.' }
+  }
+  try {
+    await speak(text, language)
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, error: error instanceof SpeechError ? error.message : 'Could not read the text aloud.' }
+  }
+}
+
 async function swapDirection(): Promise<void> {
   if (translating || !lastDone) return
   translating = true
+  stopSpeaking()
 
   try {
     const { original, from } = lastDone
@@ -95,6 +134,7 @@ async function swapDirection(): Promise<void> {
 async function translateSelection(): Promise<void> {
   if (translating) return
   translating = true
+  stopSpeaking()
 
   try {
     if (isPopupVisible()) {
@@ -136,6 +176,8 @@ function registerIpc(): void {
   })
 
   ipcMain.on(IPC.popupClose, () => hidePopup())
+
+  ipcMain.handle(IPC.popupSpeak, (_event, target: unknown) => speakResult(target))
 
   ipcMain.on(IPC.popupSwap, () => void swapDirection())
 
