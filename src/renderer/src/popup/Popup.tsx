@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PopupState } from '@shared/types'
+import type { PopupState, SpeakTarget } from '@shared/types'
 
 const COPIED_RESET_MS = 1400
+
+function SpeakerIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor" />
+      <path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.3 3.7a6 6 0 0 1 0 8.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+    </svg>
+  )
+}
 
 function languageLabel(code: string): string {
   return code === 'auto' ? '?' : code.split('-')[0].toUpperCase()
@@ -10,6 +19,8 @@ function languageLabel(code: string): string {
 export function Popup() {
   const [state, setState] = useState<PopupState | null>(null)
   const [copied, setCopied] = useState(false)
+  const [speaking, setSpeaking] = useState<SpeakTarget | null>(null)
+  const [speechError, setSpeechError] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(
@@ -17,6 +28,8 @@ export function Popup() {
       window.qutie.onPopupState((next) => {
         setState(next)
         setCopied(false)
+        setSpeaking(null)
+        setSpeechError(null)
       }),
     []
   )
@@ -42,6 +55,14 @@ export function Popup() {
     const timer = window.setTimeout(() => setCopied(false), COPIED_RESET_MS)
     return () => window.clearTimeout(timer)
   }, [copied])
+
+  const speak = useCallback(async (target: SpeakTarget) => {
+    setSpeechError(null)
+    setSpeaking(target)
+    const result = await window.qutie.speak(target)
+    setSpeaking((current) => (current === target ? null : current))
+    if (!result.ok) setSpeechError(result.error ?? 'Could not read the text aloud.')
+  }, [])
 
   const copyTranslation = useCallback(() => {
     if (state?.status !== 'done') return
@@ -73,6 +94,17 @@ export function Popup() {
             </button>
           )}
           {state?.status === 'done' && (
+            <button
+              type="button"
+              className={`action icon${speaking === 'translated' ? ' active' : ''}`}
+              aria-label="Listen to the translation"
+              title="Listen"
+              onClick={() => void speak('translated')}
+            >
+              <SpeakerIcon />
+            </button>
+          )}
+          {state?.status === 'done' && (
             <button type="button" className="action" onClick={copyTranslation}>
               {copied ? 'Copied' : 'Copy'}
             </button>
@@ -89,7 +121,20 @@ export function Popup() {
         {state?.status === 'done' && (
           <>
             <p className="translated">{state.translated}</p>
-            <p className="original">{state.original}</p>
+            {state.pronunciation && <p className="pronunciation">{state.pronunciation}</p>}
+            <div className="original-row">
+              <p className="original">{state.original}</p>
+              <button
+                type="button"
+                className={`action icon${speaking === 'original' ? ' active' : ''}`}
+                aria-label="Listen to the original text"
+                title="Listen to the original"
+                onClick={() => void speak('original')}
+              >
+                <SpeakerIcon />
+              </button>
+            </div>
+            {speechError && <p className="note error" role="alert">{speechError}</p>}
             {state.note && <p className="note">{state.note}</p>}
           </>
         )}

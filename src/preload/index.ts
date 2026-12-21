@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC } from '@shared/constants'
-import type { PopupState, QutieApi, Settings } from '@shared/types'
+import type { PopupState, QutieApi, Settings, SpeakTarget } from '@shared/types'
 
 const api: QutieApi = {
   onPopupState: (listener) => {
@@ -11,6 +11,7 @@ const api: QutieApi = {
   copyText: (text) => ipcRenderer.send(IPC.popupCopy, text),
   closePopup: () => ipcRenderer.send(IPC.popupClose),
   swapDirection: () => ipcRenderer.send(IPC.popupSwap),
+  speak: (target: SpeakTarget) => ipcRenderer.invoke(IPC.popupSpeak, target),
   resizePopup: (height) => ipcRenderer.send(IPC.popupResize, height),
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
   saveSettings: (settings: Settings) => ipcRenderer.invoke(IPC.settingsSave, settings),
