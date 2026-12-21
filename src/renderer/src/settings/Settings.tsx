@@ -8,10 +8,16 @@ export function Settings() {
   const [settings, setSettings] = useState<SettingsModel | null>(null)
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState<Feedback>(null)
+  const [online, setOnline] = useState(true)
   const supportsLaunchAtLogin = window.qutie.platform !== 'linux'
 
   useEffect(() => {
     void window.qutie.getSettings().then(setSettings)
+  }, [])
+
+  useEffect(() => {
+    void window.qutie.getNetworkStatus().then(setOnline)
+    return window.qutie.onNetworkStatus(setOnline)
   }, [])
 
   const save = useCallback(async (next: SettingsModel) => {
@@ -43,9 +49,43 @@ export function Settings() {
       </section>
 
       <section className="field">
-        <h2>Languages</h2>
-        <p className="field-value">Indonesian and English</p>
-        <p className="field-note">Qutie detects which one you selected and translates to the other.</p>
+        <h2>Mode</h2>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={settings.mode === 'offline' || !online}
+            disabled={saving || !online}
+            onChange={(event) => void save({ ...settings, mode: event.target.checked ? 'offline' : 'auto' })}
+          />
+          <span className="toggle-track" aria-hidden="true" />
+          <span className="toggle-label">Offline mode (dictionary only)</span>
+        </label>
+        <p className="field-note status-line">
+          <span className={`dot ${online ? 'on' : 'off'}`} aria-hidden="true" />
+          {!online
+            ? 'No internet connection. Offline mode is active automatically.'
+            : settings.mode === 'offline'
+              ? 'Online connection available, but offline mode is forced.'
+              : 'Connected. Qutie uses the online translator and falls back to the dictionary if it fails.'}
+        </p>
+      </section>
+
+      <section className="field">
+        <h2>Direction</h2>
+        <select
+          className="select"
+          value={settings.direction}
+          disabled={saving}
+          onChange={(event) => void save({ ...settings, direction: event.target.value as SettingsModel['direction'] })}
+        >
+          <option value="auto">Automatic (detect the language)</option>
+          <option value="en-id">English to Indonesian</option>
+          <option value="id-en">Indonesian to English</option>
+        </select>
+        <p className="field-note">
+          Automatic detects which language you selected and translates to the other. You can also swap the direction
+          from the popup.
+        </p>
       </section>
 
       <section className="field">
