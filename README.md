@@ -273,15 +273,21 @@ The first version supports Indonesian and English only. To add more, extend `Lan
 
 ## Releasing
 
-1. Update `version` in `package.json`.
-2. Create and push a tag:
+1. Choose the next version following [Semantic Versioning](https://semver.org): patch for fixes, minor for new features, major for breaking changes.
+2. Update `version` in `package.json` and add the changes to `CHANGELOG.md`:
 
    ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
+   npm version 1.1.0 --no-git-tag-version
    ```
 
-3. The **Release** workflow builds macOS, Windows and Linux packages and attaches them to a GitHub Release.
+3. Merge the change, then create and push a tag from the merged commit:
+
+   ```bash
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+4. The **Release** workflow builds macOS, Windows and Linux packages and attaches them to a GitHub Release.
 
 To package locally, run `npm run dist`. The files appear in `release/`.
 
@@ -561,15 +567,21 @@ Versi pertama hanya mendukung Indonesia dan Inggris. Untuk menambah bahasa, perl
 
 ## Merilis versi baru
 
-1. Ubah `version` di `package.json`.
-2. Buat dan push tag:
+1. Pilih versi berikutnya dengan [Semantic Versioning](https://semver.org): patch untuk perbaikan, minor untuk fitur baru, major untuk perubahan yang tidak kompatibel.
+2. Ubah `version` di `package.json` dan tambahkan perubahannya ke `CHANGELOG.md`:
 
    ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
+   npm version 1.1.0 --no-git-tag-version
    ```
 
-3. Workflow **Release** akan membuat paket macOS, Windows, dan Linux lalu melampirkannya ke GitHub Release.
+3. Merge perubahannya, lalu buat dan push tag dari commit hasil merge:
+
+   ```bash
+   git tag v1.1.0
+   git push origin v1.1.0
+   ```
+
+4. Workflow **Release** akan membuat paket macOS, Windows, dan Linux lalu melampirkannya ke GitHub Release.
 
 Untuk membuat paket secara lokal, jalankan `npm run dist`. Hasilnya ada di `release/`.
 
