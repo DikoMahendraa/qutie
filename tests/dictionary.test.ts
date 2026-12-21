@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { OFFLINE_NOT_FOUND, translateOffline } from '../src/main/dictionary'
+
+describe('translateOffline', () => {
+  it('translates an English word to Indonesian', () => {
+    const result = translateOffline('beautiful')
+    expect(result.from).toBe('en')
+    expect(result.to).toBe('id')
+    expect(result.translated).toContain('cantik')
+    expect(result.note).toBeUndefined()
+  })
+
+  it('translates an Indonesian word to English', () => {
+    const result = translateOffline('Rumah')
+    expect(result.from).toBe('id')
+    expect(result.to).toBe('en')
+    expect(result.translated).toContain('house')
+  })
+
+  it('handles simple English inflections', () => {
+    expect(translateOffline('books').translated).toContain('buku')
+  })
+
+  it('translates a phrase word by word with a note', () => {
+    const result = translateOffline('the beautiful house')
+    expect(result.from).toBe('en')
+    expect(result.translated).toContain('beautiful — ')
+    expect(result.translated).toContain('rumah')
+    expect(result.note).toMatch(/word by word/)
+  })
+
+  it('rejects text it cannot find', () => {
+    expect(() => translateOffline('zzzqqq')).toThrow(OFFLINE_NOT_FOUND)
+    expect(() => translateOffline('12345 !!!')).toThrow(OFFLINE_NOT_FOUND)
+  })
+})

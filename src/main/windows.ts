@@ -108,6 +108,12 @@ export function resizePopup(requestedHeight: number): void {
   popupWindow.setBounds(next)
 }
 
+export function broadcastNetworkStatus(online: boolean): void {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.webContents.send(IPC.networkChanged, online)
+  }
+}
+
 export function openSettingsWindow(): void {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     if (settingsWindow.isMinimized()) settingsWindow.restore()

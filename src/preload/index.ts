@@ -13,6 +13,12 @@ const api: QutieApi = {
   resizePopup: (height) => ipcRenderer.send(IPC.popupResize, height),
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
   saveSettings: (settings: Settings) => ipcRenderer.invoke(IPC.settingsSave, settings),
+  getNetworkStatus: () => ipcRenderer.invoke(IPC.networkGet),
+  onNetworkStatus: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, online: boolean): void => listener(online)
+    ipcRenderer.on(IPC.networkChanged, handler)
+    return () => ipcRenderer.removeListener(IPC.networkChanged, handler)
+  },
   platform: process.platform
 }
 

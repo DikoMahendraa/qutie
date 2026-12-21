@@ -2,11 +2,14 @@ import { app, clipboard, ipcMain, screen } from 'electron'
 import { IPC } from '@shared/constants'
 import type { PopupState, SaveSettingsResult, Settings } from '@shared/types'
 import { hasStoredSettings, loadSettings, persistSettings } from './settings-store'
+import { translateOffline } from './dictionary'
+import { isOnline, watchNetwork } from './network'
 import { SelectionError, captureSelectedText } from './selection'
 import { applyShortcut, releaseShortcuts } from './shortcuts'
 import { TranslationError, translate } from './translator'
 import { createTray } from './tray'
 import {
+  broadcastNetworkStatus,
   createPopupWindow,
   hidePopup,
   isPopupVisible,
@@ -29,6 +32,38 @@ function sleep(ms: number): Promise<void> {
 function messageFor(error: unknown): string {
   if (error instanceof SelectionError || error instanceof TranslationError) return error.message
   return 'Something went wrong. Please try again.'
+}
+
+const FALLBACK_NOTE = 'The online service is unavailable, so this is an offline result.'
+
+type DoneState = Extract<PopupState, { status: 'done' }>
+
+async function runTranslation(original: string): Promise<DoneState> {
+  const offline = (note?: string): DoneState => {
+    const result = translateOffline(original)
+    return {
+      status: 'done',
+      original,
+      translated: result.translated,
+      from: result.from,
+      to: result.to,
+      source: 'offline',
+      note: [note, result.note].filter(Boolean).join(' ') || undefined
+    }
+  }
+
+  if (settings.mode === 'offline' || !isOnline()) return offline()
+
+  try {
+    const result = await translate(original)
+    return { status: 'done', original, translated: result.translated, from: result.from, to: result.to, source: 'online' }
+  } catch (error) {
+    try {
+      return offline(FALLBACK_NOTE)
+    } catch {
+      throw error
+    }
+  }
 }
 
 async function translateSelection(): Promise<void> {
@@ -60,8 +95,7 @@ async function translateSelection(): Promise<void> {
 
     let finalState: PopupState
     try {
-      const result = await translate(original)
-      finalState = { status: 'done', original, translated: result.translated, from: result.from, to: result.to }
+      finalState = await runTranslation(original)
     } catch (error) {
       finalState = { status: 'error', message: messageFor(error) }
     }
@@ -89,10 +123,13 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.settingsGet, (): Settings => settings)
 
+  ipcMain.handle(IPC.networkGet, (): boolean => isOnline())
+
   ipcMain.handle(IPC.settingsSave, (_event, next: Settings): SaveSettingsResult => {
     const candidate: Settings = {
       shortcut: typeof next?.shortcut === 'string' ? next.shortcut.trim() : '',
-      launchAtLogin: Boolean(next?.launchAtLogin)
+      launchAtLogin: Boolean(next?.launchAtLogin),
+      mode: next?.mode === 'offline' ? 'offline' : 'auto'
     }
 
     if (!candidate.shortcut) {
@@ -130,6 +167,7 @@ if (!hasLock) {
     settings = loadSettings()
 
     registerIpc()
+    watchNetwork(broadcastNetworkStatus)
     createPopupWindow()
     createTray({ translateSelection: () => void translateSelection(), openSettings: openSettingsWindow })
 

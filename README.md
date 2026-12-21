@@ -29,6 +29,7 @@ Qutie runs quietly in the background and brings the same convenience to every ap
 - Works in any app: Slack, Notes, VS Code, PDF readers, email clients and more.
 - Global shortcut, fully customizable.
 - Automatic direction: select Indonesian and get English, select English and get Indonesian.
+- Online and offline modes: Qutie switches to an offline dictionary automatically when there is no connection, and you can force offline mode at any time.
 - Small popup next to your cursor with a copy button. Press `Esc` or click away to dismiss it.
 - Restores your clipboard after reading the selection, including images and rich text.
 - Lives in the system tray and can start when you log in.
@@ -122,6 +123,7 @@ Click the tray icon to open settings, or use the tray menu to translate the curr
 | Setting | Description |
 | --- | --- |
 | Shortcut | Select the shortcut button, then press the keys you want. A shortcut needs at least one modifier key (Ctrl, Alt, Shift, or ⌘). Changes apply immediately. |
+| Offline mode (dictionary only) | Forces the built-in dictionary even when you are online. When there is no network, Qutie switches to offline mode by itself and this option is locked until the connection returns. |
 | Languages | Indonesian and English, detected automatically. |
 | Start Qutie when I log in | Available on macOS and Windows. On Linux, add Qutie to your desktop's startup applications. |
 
@@ -142,6 +144,22 @@ Keep in mind:
 - It is an unofficial endpoint. Google can change it, limit it or stop it at any time.
 - Selected text is sent to Google to be translated. Do not use Qutie with confidential text.
 - It is intended for personal, light usage.
+
+## Offline mode
+
+By default Qutie is in auto mode: it uses the online translator while you are connected, and falls back to the offline dictionary when there is no network or when the online request fails. The Settings window shows the current connection status.
+
+Offline mode is a dictionary, not a sentence translator:
+
+- A single word shows its meanings, grouped by part of speech.
+- A phrase is looked up as a whole if the dictionary has it. Otherwise each word is shown with its own meanings, and the popup says that the result is word by word.
+- Common English endings (-s, -ed, -ing) and Indonesian affixes are handled in a simple way, so `books` and `memakan` still find an entry.
+
+The dictionary is built from [FreeDict](https://freedict.org) English-Indonesian (CC BY-SA 4.0, data from Wiktionary through WikDict). Indonesian to English is derived by reversing the same data. To rebuild it, download `freedict-eng-ind` from FreeDict and run:
+
+```bash
+npm run build:dictionary -- path/to/eng-ind.tei
+```
 
 The translator is a single small module (`src/main/translator.ts`), so replacing it with another provider is straightforward. See [Adding a translation provider](#adding-a-translation-provider).
 
@@ -169,6 +187,8 @@ qutie/
 │   │   ├── index.ts        App lifecycle, IPC and the translate flow
 │   │   ├── selection.ts    Reads the selected text and restores the clipboard
 │   │   ├── translator.ts   Translation provider and language direction
+│   │   ├── dictionary.ts   Offline word lookup (FreeDict data)
+│   │   ├── network.ts      Online and offline detection
 │   │   ├── shortcuts.ts    Global shortcut registration
 │   │   ├── settings-store.ts  Reads and writes settings.json
 │   │   ├── windows.ts      Popup and settings windows
@@ -286,7 +306,7 @@ Not yet. Indonesian and English come first, and more languages are planned.
 ## Roadmap
 
 - More languages
-- Optional offline translation
+- Offline translation of full sentences with a local model
 - Additional translation providers
 - Optional translate-on-select mode
 
@@ -320,6 +340,7 @@ Qutie berjalan diam-diam di latar belakang dan membawa kemudahan yang sama ke se
 - Bekerja di aplikasi apa pun: Slack, Notes, VS Code, pembaca PDF, aplikasi email, dan lainnya.
 - Shortcut global yang bisa kamu atur sendiri.
 - Arah terjemahan otomatis: pilih teks Indonesia, hasilnya Inggris. Pilih teks Inggris, hasilnya Indonesia.
+- Mode online dan offline: Qutie pindah ke kamus offline secara otomatis saat tidak ada koneksi, dan kamu bisa memaksa mode offline kapan saja.
 - Popup kecil di dekat kursor dengan tombol salin. Tekan `Esc` atau klik di luar untuk menutup.
 - Clipboard dikembalikan setelah teks terpilih dibaca, termasuk gambar dan teks berformat.
 - Berjalan di system tray dan bisa menyala otomatis saat login.
@@ -413,6 +434,7 @@ Klik ikon tray untuk membuka pengaturan, atau gunakan menu tray untuk menerjemah
 | Pengaturan | Keterangan |
 | --- | --- |
 | Shortcut | Klik tombol shortcut, lalu tekan kombinasi tombol yang kamu mau. Shortcut butuh minimal satu tombol modifier (Ctrl, Alt, Shift, atau ⌘). Perubahan langsung berlaku. |
+| Offline mode (dictionary only) | Memaksa kamus bawaan walaupun kamu sedang online. Saat tidak ada jaringan, Qutie pindah ke mode offline sendiri dan opsi ini terkunci sampai koneksi kembali. |
 | Languages | Indonesia dan Inggris, terdeteksi otomatis. |
 | Start Qutie when I log in | Tersedia di macOS dan Windows. Di Linux, tambahkan Qutie ke startup applications desktopmu. |
 
@@ -433,6 +455,22 @@ Yang perlu kamu ketahui:
 - Ini endpoint tidak resmi. Google bisa mengubah, membatasi, atau menghentikannya kapan saja.
 - Teks yang dipilih dikirim ke Google untuk diterjemahkan. Jangan gunakan Qutie untuk teks rahasia.
 - Ditujukan untuk pemakaian pribadi yang ringan.
+
+## Mode offline
+
+Secara default Qutie berada di mode auto: memakai penerjemah online saat terhubung, dan beralih ke kamus offline saat tidak ada jaringan atau permintaan online gagal. Jendela Settings menampilkan status koneksi saat ini.
+
+Mode offline adalah kamus, bukan penerjemah kalimat:
+
+- Satu kata menampilkan artinya, dikelompokkan menurut jenis kata.
+- Frasa dicari utuh jika ada di kamus. Jika tidak, setiap kata ditampilkan dengan artinya sendiri, dan popup menjelaskan bahwa hasilnya kata per kata.
+- Akhiran umum bahasa Inggris (-s, -ed, -ing) dan imbuhan bahasa Indonesia ditangani secara sederhana, sehingga `books` dan `memakan` tetap ketemu.
+
+Kamus dibangun dari [FreeDict](https://freedict.org) Inggris-Indonesia (CC BY-SA 4.0, data dari Wiktionary lewat WikDict). Arah Indonesia ke Inggris diturunkan dengan membalik data yang sama. Untuk membangun ulang, unduh `freedict-eng-ind` dari FreeDict lalu jalankan:
+
+```bash
+npm run build:dictionary -- path/to/eng-ind.tei
+```
 
 Penerjemahnya hanya satu modul kecil (`src/main/translator.ts`), jadi menggantinya dengan penyedia lain cukup mudah. Lihat [Menambah penyedia terjemahan](#menambah-penyedia-terjemahan).
 
@@ -538,7 +576,7 @@ Belum. Indonesia dan Inggris lebih dulu, bahasa lain direncanakan.
 ## Roadmap
 
 - Lebih banyak bahasa
-- Terjemahan offline opsional
+- Terjemahan kalimat offline dengan model lokal
 - Penyedia terjemahan tambahan
 - Mode terjemahkan-saat-memilih opsional
 

@@ -1,13 +1,25 @@
 export type LanguageCode = 'id' | 'en'
 
+export type TranslationMode = 'auto' | 'offline'
+export type TranslationSource = 'online' | 'offline'
+
 export interface Settings {
   shortcut: string
   launchAtLogin: boolean
+  mode: TranslationMode
 }
 
 export type PopupState =
   | { status: 'loading'; original: string }
-  | { status: 'done'; original: string; translated: string; from: string; to: LanguageCode }
+  | {
+      status: 'done'
+      original: string
+      translated: string
+      from: string
+      to: LanguageCode
+      source: TranslationSource
+      note?: string
+    }
   | { status: 'empty' }
   | { status: 'error'; message: string }
 
@@ -24,5 +36,7 @@ export interface QutieApi {
   resizePopup: (height: number) => void
   getSettings: () => Promise<Settings>
   saveSettings: (settings: Settings) => Promise<SaveSettingsResult>
+  getNetworkStatus: () => Promise<boolean>
+  onNetworkStatus: (listener: (online: boolean) => void) => () => void
   platform: NodeJS.Platform
 }

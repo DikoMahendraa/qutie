@@ -55,6 +55,7 @@ export function Popup() {
         {state?.status === 'done' ? (
           <span className="direction">
             {languageLabel(state.from)} to {languageLabel(state.to)}
+            {state.source === 'offline' && ' · Offline'}
           </span>
         ) : (
           <span className="brand">Qutie</span>
@@ -78,6 +79,7 @@ export function Popup() {
           <>
             <p className="translated">{state.translated}</p>
             <p className="original">{state.original}</p>
+            {state.note && <p className="note">{state.note}</p>}
           </>
         )}
 
